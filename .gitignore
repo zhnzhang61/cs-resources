@@ -16,3 +16,6 @@ resume/
 *.bbl
 *.blg
 *.run.xml
+
+# AI conversation archive — local only, never goes to GitHub
+ai-conversation/

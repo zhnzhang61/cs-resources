@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rates Timeline</title>
+<style>
+  :root { --bg:#fafafa; --fg:#1f2328; --muted:#656d76; --line:#d0d7de; --card:#ffffff;
+          --sofr:#2563eb; --sofr-bg:#dbeafe; --fed:#0d9488; --fed-bg:#ccfbf1; --tsy:#c2410c; --tsy-bg:#ffedd5; --cong:#7c3aed; --cong-bg:#ede9fe; --todo:#ca8a04; --todo-bg:#fef9c3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --card:#161b22;
+            --sofr:#58a6ff; --sofr-bg:#0d2a52; --fed:#2dd4bf; --fed-bg:#053331; --tsy:#fb923c; --tsy-bg:#431407; --cong:#a78bfa; --cong-bg:#2e1065; --todo:#facc15; --todo-bg:#3a3305; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:13.5px; line-height:1.7; }
+  header { max-width:1200px; margin:0 auto; padding:24px 16px 8px; }
+  h1 { font-size:20px; margin:0 0 6px; }
+  .hint { color:var(--muted); font-size:12.5px; }
+  .cols { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 60px 1fr; padding:0 16px 60px; }
+  .colhead { position:sticky; top:0; background:var(--bg); padding:10px 0; font-weight:600; letter-spacing:1px;
+             color:var(--muted); font-size:12px; z-index:1; }
+  .colhead.l { text-align:right; padding-right:14px; } .colhead.r { padding-left:14px; }
+  .axis { position:relative; }
+  .axis::before { content:""; position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--line); transform:translateX(-1px); }
+  .row { display:contents; }
+  .cell { padding:10px 14px; min-height:44px; }
+  .cell.l { text-align:right; } .cell.r { text-align:left; }
+  .year { position:relative; text-align:center; font-size:11.5px; color:var(--muted); padding-top:14px; }
+  .year::before { content:""; position:absolute; left:50%; top:16px; width:10px; height:10px; border-radius:50%;
+                  background:var(--bg); border:2px solid var(--line); transform:translateX(-50%); }
+  .year.sofr::before { border-color:var(--sofr); background:var(--sofr); }
+  .year.fed::before { border-color:var(--fed); background:var(--fed); }
+  .year.tsy::before { border-color:var(--tsy); background:var(--tsy); }
+  .year.cong::before { border-color:var(--cong); background:var(--cong); }
+  .year span { display:inline-block; margin-top:14px; background:var(--bg); padding:0 2px; }
+  .card { display:inline-block; text-align:left; max-width:520px; background:var(--card); border:1.2px solid var(--line);
+          border-radius:10px; padding:8px 12px; }
+  .card.sofr { border-color:var(--sofr); background:var(--sofr-bg); }
+  .card.fed { border-color:var(--fed); background:var(--fed-bg); }
+  .card.fed .tag { color:var(--fed); }
+  .card.tsy { border-color:var(--tsy); background:var(--tsy-bg); }
+  .card.tsy .tag { color:var(--tsy); }
+  .card.cong { border-color:var(--cong); background:var(--cong-bg); }
+  .card.cong .tag { color:var(--cong); }
+  .card.todo { border-style:dashed; color:var(--muted); background:transparent; }
+  .card b { display:block; font-size:13px; }
+  .card p { margin:4px 0 0; font-size:12.5px; }
+  .tag { font-size:11px; color:var(--sofr); font-weight:600; letter-spacing:.5px; }
+  .note { max-width:1200px; margin:0 auto; padding:0 16px 40px; color:var(--muted); font-size:12.5px; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rates Timeline</h1>
+  <div class="hint">中轴 = 时间，从上到下由古至今。<b>左边</b>现实世界：Fed、财政部、监管、危机，用来解释右边为什么长成这样。<b>右边</b>instrument 和 modeling。
+    蓝点 = SOFR 的时间点；绿点 = Fed 的时间点（成立、工具、target 怎么来的）；橙点 = Treasury 的时间点；紫点 = 国会立法；虚线框 = 留给你填的位置。内容在下面 <code>&lt;script&gt;</code> 的 <code>ROWS</code> 数组里，一个 row 一个年份，<code>l</code> 是左边、<code>r</code> 是右边，不写就是空；<code>sofr:true</code> 蓝、<code>fed:true</code> 绿、<code>tsy:true</code> 橙、<code>cong:true</code> 紫。</div>
+</header>
+
+<div class="cols" id="tl">
+  <div class="colhead l">现实世界 · 背景</div><div class="colhead"></div><div class="colhead r">Instrument · Modeling</div>
+</div>
+
+<div class="note">填的时候每条写三样：发生了什么、谁推动的、它改变了右边的哪个合同或哪种做法。写不全的地方我补，写错的地方我标。</div>
+
+<script>
+/* 一个 row：{ y:"年份或日期", sofr:true 可选, l:{t:"标题", p:"一两句"}, r:{...}, todo:true 表示留给你填 } */
+const ROWS = [
+  { y:"1775–1779", cong:true, l:{t:"大陆会议发 Continental currency", p:"没有税收支撑，几年贬到几乎为零，「not worth a Continental」。这是后面所有「政府不能自己印钞」决定的记忆来源。"} },
+  { y:"1787-08", cong:true, l:{t:"制宪会议删掉联邦发纸币的权力", p:"8 月 16 日 Gouverneur Morris 提议把「emit bills on the credit of the United States」从国会权力里删掉，9 州赞成 2 州反对（New Jersey、Maryland），删了；各州发纸币则明文禁止。结果是联邦有债、没钞：债借来要还，有约束；钞印了就花，没约束。"} },
+  { y:"1787-08", cong:true, r:{t:"谁反对印钱，为什么", p:"Morris：联邦有信用就不需要票据，没信用票据也没用。Ellsworth：这是关上纸币大门的好时机。背景除了 Continental，还有 1780 年代各州滥发纸币，Rhode Island 立法逼债主收贬值纸币，会场多数是债主和硬通货派。<br>债主反对印钱是防赖账，赖账分两种：一种是州议会直接立法让债务人用贬值纸币还债（Rhode Island 1786 年干过），这是明着赖；另一种是政府印钱导致通胀，债主收回的钱买不到原来的东西，这是暗着赖。1787 年会场上的人很多持有战争债券，想要金币偿付，这是私利。但还有一个公利的理由是对的：能印钱的政府不需要收税，就不会卡在「征税要议会同意」这个环节（英国从 1215 年到 Charles I 争的就是这一关）；印出来的钱不经过国库，也绕开了「从国库取钱要国会 appropriation」这第二关（第一条第 9 款原文的 Treasury 指国库这笔钱，不是部门；管这笔钱的 Department 1789 年才设）。两关一空，议会的 power of the purse 就空了。所以硬通货派和「议会要管住行政」派是同一拨人。<br>删的是明文授权，不是明文禁止，所以 1862 年 greenbacks 照发，最高法院 1871、1884 年判合宪。<br>今天各国通行的是同一条规矩的温和版：钞票由央行发，财政部不能找央行直接借钱（美国 Fed 不能在一级市场买国债，欧盟条约第 123 条，中国人民银行法第 29 条）。"} },
+  { y:"1789-09", tsy:true, l:{t:"Department of the Treasury 设立，Hamilton 任第一任部长", p:"国会第一届会期设的。1789 年设 Treasury 是为了收税、管钱、付账，发债是其中一项。发债这件事 1775 年大陆会议就在干，比 Treasury 早。1790 年 Hamilton 让联邦承接各州独立战争欠的债，统一发新债，这是 Treasury 债的起点。"} },
+  { y:"1791–1836", fed:true, l:{t:"财政部的钱放哪 ①：First Bank 和 Second Bank of the United States（well, not fed yet）", p:"两家联邦特许、私人持股的银行，管政府存款、兼做商业银行，各只拿到 20 年执照（1791–1811，1816–1836）。Jackson 1832 年否决 Second Bank 续期，1833 年把政府存款抽出来放进一批州立银行（pet banks），1837 年恐慌这些银行停止兑付，政府的钱拿不出来。<br>它们干了 Fed 今天四项职能里的两项：政府的出纳（收税存款、付账、代卖国债）和管住别的银行（把州立银行的钞票收来要求兑金币，发多了就兑不出）。没干的两项：最后贷款人（没有义务救别人）和货币政策（没有利率目标）。执照是到期不续，不是被取缔。"} },
+  { y:"1791–1836", tsy:true, r:{t:"How First Bank and Second Bank control other banks", p:"当时州立银行自己发钞票，承诺见票兑金币。Bank of US 是全国最大的收款方：政府税收、它自己的客户存款，每天收进来一堆各家州立银行的钞票。它有两个选择：攥着不兑，等于借钱给那家银行；或者拿去发钞银行自己的营业窗口要金币。只要它坚持马上兑，每家州立银行就得按自己金库里的金币量控制发钞，发多了兑不出就倒。这就是「管住」：不靠法律，靠做最大债主然后随时要钱。Jackson 反对它的理由也在这里：一家私人银行手里攥着全国银行的生死，1833 到 1834 年 Biddle 为了逼国会续期故意收缩信贷，证明了这个担心。当时一张钞票不是钱，是借条。票面印的是「The Suffolk Bank will pay to the bearer on demand ten dollars」，意思是谁拿着这张纸，到 Suffolk Bank 的营业厅递给出纳，出纳必须当场给 10 美元的金币或银币。这个承诺就是 “兑”。所以 “柜台”是实指：发钞银行自己的营业窗口，而且只有它自己的窗口有义务兑，别家银行可以收你的票也可以不收。这带来两个后果：要去现场。 波士顿银行的票你在费城换不到金币，所以离得越远的银行的票打折越狠，这就是上面说 “拿到别的州打折” 的原因。有人故意把银行开在没人去得了的荒郊野外（wildcat bank，“野猫出没的地方”），票发出去没人来兑。Bank of US 的优势就在这：它在二十几个城市有分行，收到哪家州立银行的票，就让当地分行走过去兑，谁也躲不掉。挤兑就是所有人同一天去柜台。 银行发 100 万的票，金库只有 20 万金币，平时每天只来 1 万没事；哪天大家都来，第 21 万个人拿不到，银行关门。1907 年 Knickerbocker 门口排队的就是这个场面，只不过那时排的是取存款，机制一样。今天的钞票上这句话没了，印的是“Federal Reserve Note … legal tender for all debts, public and private”： 它不再承诺换成任何东西，法律直接规定它就是钱。国内停止兑金币是 1933 年，对外国央行停止兑是 1971 年。"} },
+  { y:"1833", tsy:true, l:{t:"财政部的钱放哪 ②：Jackson 搬到 pet banks", p:"政府存款从 Second Bank 抽出来，放进一批州立银行。1837 年恐慌这些银行停止兑付，政府的钱拿不出来。"} },
+  { y:"1846", tsy:true, l:{t:"财政部的钱放哪 ③：Independent Treasury Act", p:"财政部的现金放自己的金库（纽约、波士顿、费城等 subtreasury），只收金银币，不存任何银行。"} },
+  { y:"1864", tsy:true, l:{t:"财政部的钱放哪 ③b：national bank 可以当 public depositary", p:"National Bank Act 允许政府款项（关税除外）用国债做抵押存进 national bank，「只放自己金库」从此开了口。"} },
+  { y:"1902–1907", tsy:true, l:{t:"财政部的钱放哪 ③c：Shaw 的季节性存款", p:"财政部长 Shaw 每年秋天把几千万金币存进纽约 national bank 缓解秋收紧张，春天收回，等于手动做货币政策；1907 年证明量太小、无规则，顶不住全面恐慌。"} },
+  { y:"1917", tsy:true, l:{t:"财政部的钱放哪 ④：商业银行的 Tax and Loan 账户", p:"一战卖 Liberty Bonds 收的钱先记在商业银行里财政部名下的存款，准备金不动，财政部要花时再调进 Fed 账户。目的：收税或发债那天别一下子把准备金从银行体系抽空。"} },
+  { y:"1920", tsy:true, l:{t:"财政部的钱放哪 ⑤：subtreasury 关闭，主账户进纽约联储", p:"1913 年 Fed 法让 Fed 当财政部的 fiscal agent，1920 年 subtreasury 全关，主账户就是今天的 Treasury General Account（TGA）。"} },
+  { y:"2008-10", tsy:true, l:{t:"财政部的钱放哪 ⑥：几乎全进 TGA", p:"IORB 之后准备金有几万亿，收税抽走几千亿不再紧，Tax and Loan 账户基本停用，钱全在 Fed。TGA 余额的涨跌从此直接等于银行体系准备金的跌涨。"} },
+  { y:"1846", tsy:true, r:{t:"Independent Treasury 和 Department 的区别", p:"Department 是机构，1789 年起一直在。Independent Treasury 是一项制度，规定这个机构的现金放哪：自己金库，不进银行体系。「Independent」是独立于银行，不是独立于政府。起因是 1837 年 pet banks 的教训。<br>对市场的后果：收税等于从流通里抽金币，发工资等于放回去，财政部的收支节奏直接变成货币松紧。危机时财政部长主动把金币存进纽约 national bank，1907 年 Cortelyou 存了 2500 万。"} },
+  { y:"1913-12", fed:true, l:{t:"Federal Reserve Act：Fed 为什么成立", p:"1913 年以前没有中央银行。纸币由各家 national bank 发（national bank notes），发行量锁死在它存到 Treasury 的国债上，经济要多少钱它发不出多少钱。准备金按三层金字塔放：乡村银行存在 reserve city 银行，reserve city 银行再存在纽约几家大行，纽约大行把这些钱借给股票经纪商做 call loan。<br>每年秋收，粮商和铁路要付现钞给农民，内陆银行从纽约提准备金，纽约大行收回 call loan，经纪商抛股票，call money 利率从平时 2% 跳到几十个百分点，1907 年 10 月 24 日到过 100%（年化）。财政部的现金按 Independent Treasury 制度放自己金库，不在银行体系里，没有人能在这时放出新钱。于是一家挤兑就连锁倒闭：1873、1893、1907 各一次，1907 靠 Morgan 私人组织救市。<br>1913 年 12 月 Federal Reserve Act 给 Fed 三项任务：elastic currency、rediscount commercial paper、supervise banks（右边逐条解释）。"} },
+  { y:"1913-12", fed:true, r:{t:"Fed 的 legal basis", p:"Fed 对政府负责，但是政府要拆成三部分：国会：Fed 是 Federal Reserve Act 这部普通法律造出来的,国会用普通立法程序就能改它，改过很多次，1935 年把权力收到 Board、1977 年写进双重使命、1978 年要求主席每年两次去国会作证、2010 年 Dodd-Frank 加监管职能。理论上国会可以立法让 Fed 做任何事，但国会不能直接下命令 “下周印一万亿”，只能改法律，而改法律要两院通过、总统签字，这个成本就是 Fed 独立性的来源。总统：提名 7 个理事（参议院确认），任期 14 年错开，只能因故免职，不能因政策分歧免职；主席 4 年一任。总统不能否决 FOMC 的决定。2025 年 Trump 试图免职理事 Lisa Cook，官司打到最高法院，争的就是“因故”两个字的边界。法院：Fed 的行为要合法，可以被告。"} },
+  { y:"1913-12", fed:true, r:{t:"名词和三项任务", p:"<b>National bank notes（1863–64 National Banking Acts）</b>：银行买国债存到 Treasury，Treasury 印好带该银行名字的钞票给它，上限是国债面值 90%。要国债做抵押有两个原因：银行倒了 Treasury 卖国债照样兑付，所以全国不打折；想发钞就得先买国债，等于给内战融资。<br><b>Reserve pyramid</b>：乡村银行留 15% 准备金，其中五分之三可以是存在 reserve city 银行的存款；reserve city 银行留 25%，一半可以存在 central reserve city（纽约、芝加哥、圣路易斯）银行。是普通计息存款，不押国债。<br><b>Call loan / call money</b>：纽约银行借给股票经纪商的隔夜贷款，股票抵押，随时可收回。利率年化报价，100% 是一天付 100%÷360 约 0.28%。<br><b>Independent Treasury</b> 和 <b>为什么联邦只发债不发钞</b>：见上面 1846 和 1787 两行。<br><b>Elastic currency</b>：Federal Reserve Notes 发行量跟银行拿来的抵押品走，秋天多春天少，不再锁死在国债存量上。<br><b>Rediscount commercial paper</b>：银行把手里贴现来的贸易票据拿到 Fed，Fed 按 discount rate 买下放钱，即今天的 discount window；只收短期贸易票据，不收股票和长期债（real bills doctrine）。<br><b>Supervise banks</b>：national bank 必须入会并交准备金到地区联储，Fed 查账、定准备金率，把 1907 年 Morgan 派人查账的事制度化。"} },
+  { y:"1920s", fed:true, l:{t:"fed funds 市场出现", p:""} },
+  { y:"1935-08", fed:true, l:{t:"Banking Act of 1935：权力收到华盛顿的 Board，FOMC 定成今天的样子", p:"7 个理事加 5 个地区联储行长投票，财政部长和货币监理官退出理事会。"} },
+  { y:"1942–1951", fed:true, l:{t:"利率钉住和 Treasury-Fed Accord", p:"二战期间 Fed 应财政部要求把国债收益率钉死（短端 3/8%，长端 2.5%），发多少兜多少；1951 年 3 月 Accord 结束钉住，Fed 独立性的实际起点。"} },
+  { y:"1977–1978", fed:true, l:{t:"双重使命和国会作证", p:"1977 年 Federal Reserve Reform Act 写进 maximum employment 和 stable prices；1978 年 Humphrey-Hawkins Act 要求主席每年两次去国会作证。"} },
+  { y:"1979–1982", fed:true, l:{t:"Volcker：盯准备金数量，不盯利率", p:""} },
+  { y:"1994-02", fed:true, l:{t:"FOMC 开始公告 fed funds target", p:""} },
+  { y:"2008-10", fed:true, l:{t:"IORB：开始给准备金付息", p:""} },
+  { y:"2008-12-16", fed:true, l:{t:"第一次用 target range（0–0.25%）", p:""} },
+  { y:"2013-09", fed:true, l:{t:"ON RRP 开始测试", p:""} },
+  { y:"1930s", todo:true, l:{t:"", p:""} },
+  { y:"1970s–80s", todo:true, l:{t:"", p:""}, r:{t:"", p:""} },
+  { y:"1986", todo:true, r:{t:"", p:""} },
+  { y:"2008", todo:true, l:{t:"", p:""}, r:{t:"", p:""} },
+  { y:"2012", todo:true, l:{t:"", p:""} },
+  { y:"2014-11", sofr: true, l:{t:"Alternative Reference Rates Committee（ARRC）成立", p:"Fed 理事会和纽约联储一起召集的市场委员会，没有法定权力。成立时只有卖方：JPMorgan、GS、Citi、BofA、MS、Wells 等 15 家 dealer 加 CME、LCH 两家 clearing house；Fed、Treasury、CFTC、SEC 列席不投票。BlackRock、PIMCO、MetLife、Fannie/Freddie、GE、Ford 这些买方和企业是 2018 年重组才加进来的。任务：给 USD LIBOR 找替代。"} },
+  { y:"2016-05", sofr:true, r:{t:"ARRC Interim Report：候选的成交市场和合同", p:"四类候选，按 IOSCO 原则（真实成交、量深、危机时不断、不可操纵）打分：1. Treasury repo（有抵押，以 Treasury 为 collateral 的隔夜借款，当时每天约 $800bn，现在 $1–2tn）；2. OBFR，overnight bank funding rate（无抵押，fed funds 加 Eurodollar deposits，每天约 $300bn，大头是外国银行分行借来套 IORB 利差，不代表真实融资成本）；3. T-bill yield（否：由 Treasury 发债量和避险资金流决定，和融资成本脱节）；4. term OIS(overnight index swap) rate 和 policy rate（否：前者是衍生品价格不是借贷成本且量薄，后者是 FOMC 定的不是市场成交）。最后在 1 和 2 之间选，repo 赢在量和危机时的韧性，输在没有银行信用成分。"} },
+  { y:"2017-06", sofr:true, l:{t:"ARRC 选定 SOFR", p:"ARRC 宣布 SOFR 为美元 LIBOR 的替代基准。"} },
+  { y:"2017-06", sofr:true, r:{t:"SOFR 是什么", p:"纽约联储每个工作日早上 8 点左右发布，用的是前一个交易日的 Treasury repo 成交：三块市场合起来，取成交量加权的中位数（不是平均）。现在每天 $1–2tn，2017 年选定时约 $800bn。三块市场：① Tri-party repo，约六成：money market fund 等现金方把钱借给 dealer，BNY Mellon 当三方代理人保管 collateral、算 margin，借款方只说「给我 Treasury 做抵押」不指定哪只，所以是 general collateral（GC）利率；Fed 自己的 ON RRP 虽然也走三方，但剔除不算。② GCF repo，不到一成：dealer 之间通过 inter-dealer broker 盲盘成交、FICC 清算，也是 GC。③ FICC 清算的双边 DVP repo，约三成多：dealer 对 hedge fund 等客户，指定具体哪只 Treasury，所以混着 special（某只券被抢着借、repo rate 异常低）；SOFR 把这一块成交量最低的 25% 剔掉再并入，就是为了去掉 special。什么算一笔成交：隔夜、以 Treasury 为 collateral、经上述三条管道结算的 repo，期限 repo 和非 Treasury collateral 不算。"} },
+  { y:"2018-04-03", sofr:true, l:{t:"纽约联储开始每天发布 SOFR", p:"Secured Overnight Financing Rate：前一交易日 Treasury collateral 隔夜 repo 的成交量加权中位数。"} },
+  { y:"2018-05", sofr:true, r:{t:"CME 上市 SOFR futures", p:"一个月和三个月两种。"} },
+  { y:"2018-07 / 2018-10", sofr:true, r:{t:"第一批 SOFR FRN 和 SOFR swap", p:"Fannie Mae 发第一只 SOFR FRN；LCH 和 CME 开始清算 SOFR swap。"} },
+  { y:"2020-10-16", sofr:true, r:{t:"清算所 discounting 切换到 SOFR", p:"LCH 和 CME 把已清算美元 swap 的 discount 和 PAI 从 Fed Funds 换成 SOFR，一次性补偿。"} },
+  { y:"2021-12-31", sofr:true, l:{t:"不再有新的 USD LIBOR 合同", p:"监管要求银行停止签新的 LIBOR 合同，存量继续到 2023。"} },
+  { y:"2023-06-30", sofr:true, l:{t:"USD LIBOR 停止发布", p:"剩余的 1、3、6、12 个月美元 LIBOR 停报，存量合同按 fallback 转 SOFR 加固定 spread。"} },
+
+  { y:"2019-09", todo:true, l:{t:"", p:""} },
+  { y:"2020-03", todo:true, l:{t:"", p:""}, r:{t:"", p:""} },
+  { y:"2022–2023", todo:true, l:{t:"", p:""} },
+  { y:"现在", todo:true, r:{t:"", p:""} },
+];
+
+(function(){
+  ROWS.sort((a,b)=>key(a.y)-key(b.y));
+  function key(y){ const m=String(y).match(/\d{4}/); return m?parseInt(m[0])+(String(y).match(/-(\d\d)/)?parseInt(String(y).match(/-(\d\d)/)[1])/13:0):9999; }
+  const tl=document.getElementById("tl");
+  for(const r of ROWS){
+    const cls = r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":(r.todo?"todo":""))));
+    const l=document.createElement("div"); l.className="cell l";
+    const y=document.createElement("div"); y.className="year axis "+(r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":"")))); y.innerHTML="<span>"+r.y+"</span>";
+    const rr=document.createElement("div"); rr.className="cell r";
+    if(r.l) l.appendChild(card(r.l,cls)); if(r.r) rr.appendChild(card(r.r,cls));
+    tl.append(l,y,rr);
+  }
+  function card(c,cls){ const d=document.createElement("div"); d.className="card "+cls;
+    d.innerHTML=(cls==="sofr"?'<span class="tag">SOFR</span>':cls==="fed"?'<span class="tag">FED</span>':cls==="tsy"?'<span class="tag">TREASURY</span>':cls==="cong"?'<span class="tag">CONGRESS</span>':"")+"<b>"+(c.t||"（待填）")+"</b>"+(c.p?"<p>"+c.p+"</p>":""); return d; }
+})();
+</script>
+</body>
+</html>

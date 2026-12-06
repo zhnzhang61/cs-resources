@@ -55,7 +55,7 @@
 <header>
   <h1>Rates Timeline</h1>
   <div class="hint">中轴 = 时间，从上到下由古至今。<b>左边</b>现实世界：Fed、财政部、监管、危机，用来解释右边为什么长成这样。<b>右边</b>instrument 和 modeling。
-    蓝点 = SOFR 的时间点；绿点 = Fed 的时间点（成立、工具、target 怎么来的）；橙点 = Treasury 的时间点；紫点 = 国会立法；虚线框 = 留给你填的位置。内容在下面 <code>&lt;script&gt;</code> 的 <code>ROWS</code> 数组里，一个 row 一个年份，<code>l</code> 是左边、<code>r</code> 是右边，不写就是空；<code>sofr:true</code> 蓝、<code>fed:true</code> 绿、<code>tsy:true</code> 橙、<code>cong:true</code> 紫。</div>
+    蓝点 = SOFR 的时间点；绿点 = Fed 的时间点（成立、工具、target 怎么来的）；橙点 = Treasury 的时间点；紫点 = 国会立法；虚线框 = 留给你填的位置。内容在下面 <code>&lt;script&gt;</code> 的 <code>ROWS</code> 数组里，一个 row 一个年份，<code>l</code> 是左边、<code>r</code> 是右边，不写就是空；<code>sofr:true</code> 蓝、<code>fed:true</code> 绿、<code>tsy:true</code> 橙、<code>cong:true</code> 紫；<code>uk:true</code> 加 🇬🇧，国家和「谁干的」是两个维度，叠着用。</div>
 </header>
 
 <div class="cols" id="tl">
@@ -67,13 +67,23 @@
 <script>
 /* 一个 row：{ y:"年份或日期", sofr:true 可选, l:{t:"标题", p:"一两句"}, r:{...}, todo:true 表示留给你填 } */
 const ROWS = [
-  { y:"1775–1779", cong:true, l:{t:"大陆会议发 Continental currency", p:"没有税收支撑，几年贬到几乎为零，「not worth a Continental」。这是后面所有「政府不能自己印钞」决定的记忆来源。"} },
+  { y:"1297", uk:true, cong:true, l:{t:"Confirmatio Cartarum（英国 Parliament）：征税要全国共同同意", p:"Edward I 对法国和苏格兰同时开战，缺钱，遂想征税。贵族拒绝出征、教士拒税、伦敦商人抗羊毛税，他人在佛兰德斯只能在Confirmatio Cartarum（确认诸宪章）签字：1. 确认了在1215年被 John 撕了的大宪章（Magna Carta），和charter of the forest，2. 承诺国王不再以任何名目收aids和takes，除非全国同意。3. 废掉羊毛税。"} },
+  { y:"1351–1640", uk:true, l:{t:"英国国王的铸币减重（国王的动作，议会没参与）", p:"铸币权归国王，不用问议会。收回旧币、铸含银量低的新币、面值不变，差额归国王，效果和印钞一样。最大的是 1544–1551 年 Henry VIII 打法国和苏格兰，先令含银从 92.5% 砍到 25%，七年赚约 120 万镑，物价翻倍。1640 年 Charles I 扣下商人存在伦敦塔铸币厂的 13 万镑当强制借款，又提议铸铜钱当银钱，金融城抗议作罢。1300–1700 英国便士含银减约三分之二，英国地主的收入是固定数额的地产租金,地主又是坐在议会里，减重先割议会里的地主。"} },
+  { y:"1689", uk:true, cong:true, l:{t:"Bill of Rights（英国 Parliament）：无议会同意征税非法，和平时期养常备军非法", p:"James II 要建常备军，议会请荷兰的威廉带兵登陆，James 的军队倒戈。此后国王每年要钱，议会每年只批一年，议会从此年年开会。1689 年 Bill of Rights 明文：没有议会同意，国王不得以任何名目筹钱（levying money by pretence of prerogative）。"} },
+  { y:"1696", uk:true, cong:true, l:{t:"Great Recoinage（英国 Parliament）：议会选择不减重", p:"流通银币被剪边只剩一半重，要重铸。财政部的 Lowndes 提议顺势把先令法定重量减 20%，Locke 反对说一先令就是那么多银子，改了就是赖账。议会按足重重铸，差额 270 万镑由政府出，为此开 window tax。此后英国再没动过硬币成色，1717 年 Newton 定金价用到 1931 年。缺钱只剩收税和借钱两条路，两条都要过议会。"} },
+  { y:"1694", uk:true, cong:true, l:{t:"Bank of England Act（英国 Parliament）：第一笔由议会法案指定专门税种付息的国债", p:"借 120 万镑，年息 8%，法案写明用 tunnage duty 和部分 excise 付利息，认股人换来银行执照。此后每笔国债都这样立法，统称 the funds。借钱的人和批税的人是同一个下院，债从国王的变成议会的。1672 年 Charles II 赖掉金匠 130 万镑之后没人再借给国王本人。"} },
+  { y:"1765-03", uk:true, cong:true, l:{t:"Stamp Act（英国 Parliament，不是美国国会）", p:"英法七年战争（1756–1763，北美战场 1754 年就开打，叫 French and Indian War）打完，英国国债从 7400 万镑涨到 1.33 亿镑，利息吃掉收入一半以上，首相 Grenville 打殖民地的主意：殖民地人均税负只有英国的二十五分之一，该出一份。先 1764 年 Sugar Act（关税），再 1765 年 Stamp Act：殖民地的法律文书、报纸、执照、扑克牌必须印在官方压花纸上，纸要用英镑硬币买，目的是付驻美一万英军的军费。这是伦敦议会第一次对殖民地直接征内部税，殖民地人认为内部税只能由自己的议会批。九个殖民地派人到纽约开 Stamp Act Congress，第一次有人代表「殖民地」说话；1766 年 3 月废除。"} },
+  { y:"1775–1779", cong:true, l:{t:"大陆会议发 Continental currency", p:"1775 年 4 月 19 日 Lexington 开枪；5 月 10 日第二届大陆会议开会；6 月 14 日决议组建大陆军，任命华盛顿；6 月 22 日决议发行 200 万西班牙元的 bills of credit，用途写明是军费。套路是殖民地 1690 年起打仗的老办法：先印，仗打完用税收回。但这次发的是大陆会议，它没有征税权，回收要靠十三个州各自执行，没人执行。没有税收支撑，几年贬到几乎为零，「not worth a Continental」。这是后面所有「政府不能自己印钞」决定的记忆来源。"} },
   { y:"1787-08", cong:true, l:{t:"制宪会议删掉联邦发纸币的权力", p:"8 月 16 日 Gouverneur Morris 提议把「emit bills on the credit of the United States」从国会权力里删掉，9 州赞成 2 州反对（New Jersey、Maryland），删了；各州发纸币则明文禁止。结果是联邦有债、没钞：债借来要还，有约束；钞印了就花，没约束。"} },
   { y:"1787-08", cong:true, r:{t:"谁反对印钱，为什么", p:"Morris：联邦有信用就不需要票据，没信用票据也没用。Ellsworth：这是关上纸币大门的好时机。背景除了 Continental，还有 1780 年代各州滥发纸币，Rhode Island 立法逼债主收贬值纸币，会场多数是债主和硬通货派。<br>债主反对印钱是防赖账，赖账分两种：一种是州议会直接立法让债务人用贬值纸币还债（Rhode Island 1786 年干过），这是明着赖；另一种是政府印钱导致通胀，债主收回的钱买不到原来的东西，这是暗着赖。1787 年会场上的人很多持有战争债券，想要金币偿付，这是私利。但还有一个公利的理由是对的：能印钱的政府不需要收税，就不会卡在「征税要议会同意」这个环节（英国从 1215 年到 Charles I 争的就是这一关）；印出来的钱不经过国库，也绕开了「从国库取钱要国会 appropriation」这第二关（第一条第 9 款原文的 Treasury 指国库这笔钱，不是部门；管这笔钱的 Department 1789 年才设）。两关一空，议会的 power of the purse 就空了。所以硬通货派和「议会要管住行政」派是同一拨人。<br>删的是明文授权，不是明文禁止，所以 1862 年 greenbacks 照发，最高法院 1871、1884 年判合宪。<br>今天各国通行的是同一条规矩的温和版：钞票由央行发，财政部不能找央行直接借钱（美国 Fed 不能在一级市场买国债，欧盟条约第 123 条，中国人民银行法第 29 条）。"} },
+  { y:"1781-12", fed:true, l:{t:"Bank of North America（well, not fed yet", p:"：美国国会印钱失败以后（1775-1779）， Robert Morris想了个办法借钱，以1694年英格兰银行为模版，建了家银行，主要客户是国会。国会特许，注册资本 40 万，其中政府用法国借款的银币认了 25.4 万当股东，私人凑了剩下十几万。用这四十万银子发了不止40万的钞票，多出来的部分借给国会，1782–83 年累计借出约 120 万；国会用各州摊派和卖掉政府持有的银行股来还。"} },
   { y:"1789-09", tsy:true, l:{t:"Department of the Treasury 设立，Hamilton 任第一任部长", p:"国会第一届会期设的。1789 年设 Treasury 是为了收税、管钱、付账，发债是其中一项。发债这件事 1775 年大陆会议就在干，比 Treasury 早。1790 年 Hamilton 让联邦承接各州独立战争欠的债，统一发新债，这是 Treasury 债的起点。"} },
+  { y:"1790-01", tsy:true, l:{t:"Hamilton：Report on Public Credit", p:"总账约 7900 万（外债 1170 万、国内债 4240 万、州债估 2500 万）。旧债按面值换新债，利息打折成 6%、递延 6%、3% 三档，无到期日、政府每年最多赎回 2%；钱来自 1789 年关税和 1791 年威士忌税，加一个 sinking fund 每年买回一部分。"} },
+  { y:"1792-03", tsy:true, l:{t:"Duer 恐慌和 Buttonwood Agreement", p:"Duer 借遍全纽约做多银行股和 6% 国债，3 月 9 日停付，国债从 126 跌到 95 上下。Hamilton 让 sinking fund 进场买国债，叫银行对国债抵押照常放贷、利率 7%。5 月 24 个经纪人在华尔街 68 号梧桐树下签约：不去公开拍卖、只互相交易、佣金不低于 0.25%，纽交所前身。"} },
   { y:"1791–1836", fed:true, l:{t:"财政部的钱放哪 ①：First Bank 和 Second Bank of the United States（well, not fed yet）", p:"两家联邦特许、私人持股的银行，管政府存款、兼做商业银行，各只拿到 20 年执照（1791–1811，1816–1836）。Jackson 1832 年否决 Second Bank 续期，1833 年把政府存款抽出来放进一批州立银行（pet banks），1837 年恐慌这些银行停止兑付，政府的钱拿不出来。<br>它们干了 Fed 今天四项职能里的两项：政府的出纳（收税存款、付账、代卖国债）和管住别的银行（把州立银行的钞票收来要求兑金币，发多了就兑不出）。没干的两项：最后贷款人（没有义务救别人）和货币政策（没有利率目标）。执照是到期不续，不是被取缔。"} },
   { y:"1791–1836", tsy:true, r:{t:"How First Bank and Second Bank control other banks", p:"当时州立银行自己发钞票，承诺见票兑金币。Bank of US 是全国最大的收款方：政府税收、它自己的客户存款，每天收进来一堆各家州立银行的钞票。它有两个选择：攥着不兑，等于借钱给那家银行；或者拿去发钞银行自己的营业窗口要金币。只要它坚持马上兑，每家州立银行就得按自己金库里的金币量控制发钞，发多了兑不出就倒。这就是「管住」：不靠法律，靠做最大债主然后随时要钱。Jackson 反对它的理由也在这里：一家私人银行手里攥着全国银行的生死，1833 到 1834 年 Biddle 为了逼国会续期故意收缩信贷，证明了这个担心。当时一张钞票不是钱，是借条。票面印的是「The Suffolk Bank will pay to the bearer on demand ten dollars」，意思是谁拿着这张纸，到 Suffolk Bank 的营业厅递给出纳，出纳必须当场给 10 美元的金币或银币。这个承诺就是 “兑”。所以 “柜台”是实指：发钞银行自己的营业窗口，而且只有它自己的窗口有义务兑，别家银行可以收你的票也可以不收。这带来两个后果：要去现场。 波士顿银行的票你在费城换不到金币，所以离得越远的银行的票打折越狠，这就是上面说 “拿到别的州打折” 的原因。有人故意把银行开在没人去得了的荒郊野外（wildcat bank，“野猫出没的地方”），票发出去没人来兑。Bank of US 的优势就在这：它在二十几个城市有分行，收到哪家州立银行的票，就让当地分行走过去兑，谁也躲不掉。挤兑就是所有人同一天去柜台。 银行发 100 万的票，金库只有 20 万金币，平时每天只来 1 万没事；哪天大家都来，第 21 万个人拿不到，银行关门。1907 年 Knickerbocker 门口排队的就是这个场面，只不过那时排的是取存款，机制一样。今天的钞票上这句话没了，印的是“Federal Reserve Note … legal tender for all debts, public and private”： 它不再承诺换成任何东西，法律直接规定它就是钱。国内停止兑金币是 1933 年，对外国央行停止兑是 1971 年。"} },
   { y:"1833", tsy:true, l:{t:"财政部的钱放哪 ②：Jackson 搬到 pet banks", p:"政府存款从 Second Bank 抽出来，放进一批州立银行。1837 年恐慌这些银行停止兑付，政府的钱拿不出来。"} },
+  { y:"1835-01", tsy:true, l:{t:"联邦债还到零（唯一一次）", p:"Jefferson 和 Gallatin 1801 年起每年固定拨 730 万还债，Jackson 1835 年还清，他叫国债 national curse。1836 年盈余分给各州，1837 年恐慌，1837 年联邦重新开始借钱。"} },
   { y:"1846", tsy:true, l:{t:"财政部的钱放哪 ③：Independent Treasury Act", p:"财政部的现金放自己的金库（纽约、波士顿、费城等 subtreasury），只收金银币，不存任何银行。"} },
   { y:"1864", tsy:true, l:{t:"财政部的钱放哪 ③b：national bank 可以当 public depositary", p:"National Bank Act 允许政府款项（关税除外）用国债做抵押存进 national bank，「只放自己金库」从此开了口。"} },
   { y:"1902–1907", tsy:true, l:{t:"财政部的钱放哪 ③c：Shaw 的季节性存款", p:"财政部长 Shaw 每年秋天把几千万金币存进纽约 national bank 缓解秋收紧张，春天收回，等于手动做货币政策；1907 年证明量太小、无规则，顶不住全面恐慌。"} },
@@ -122,13 +132,13 @@ const ROWS = [
   for(const r of ROWS){
     const cls = r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":(r.todo?"todo":""))));
     const l=document.createElement("div"); l.className="cell l";
-    const y=document.createElement("div"); y.className="year axis "+(r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":"")))); y.innerHTML="<span>"+r.y+"</span>";
+    const y=document.createElement("div"); y.className="year axis "+(r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":"")))); y.innerHTML="<span>"+(r.uk?"🇬🇧 ":"")+r.y+"</span>";
     const rr=document.createElement("div"); rr.className="cell r";
-    if(r.l) l.appendChild(card(r.l,cls)); if(r.r) rr.appendChild(card(r.r,cls));
+    if(r.l) l.appendChild(card(r.l,cls,r.uk)); if(r.r) rr.appendChild(card(r.r,cls,r.uk));
     tl.append(l,y,rr);
   }
-  function card(c,cls){ const d=document.createElement("div"); d.className="card "+cls;
-    d.innerHTML=(cls==="sofr"?'<span class="tag">SOFR</span>':cls==="fed"?'<span class="tag">FED</span>':cls==="tsy"?'<span class="tag">TREASURY</span>':cls==="cong"?'<span class="tag">CONGRESS</span>':"")+"<b>"+(c.t||"（待填）")+"</b>"+(c.p?"<p>"+c.p+"</p>":""); return d; }
+  function card(c,cls,uk){ const d=document.createElement("div"); d.className="card "+cls;
+    d.innerHTML=(uk?'<span class="tag">🇬🇧 </span>':"")+(cls==="sofr"?'<span class="tag">SOFR</span>':cls==="fed"?'<span class="tag">FED</span>':cls==="tsy"?'<span class="tag">TREASURY</span>':cls==="cong"?'<span class="tag">CONGRESS</span>':"")+"<b>"+(c.t||"（待填）")+"</b>"+(c.p?"<p>"+c.p+"</p>":""); return d; }
 })();
 </script>
 </body>

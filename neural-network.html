@@ -52,11 +52,7 @@
   .plus { display:inline-block; font-size:11.5px; border:1px solid var(--add); background:var(--add-bg); color:var(--fg);
           border-radius:20px; padding:0 9px; margin-left:6px; }
   .lane { display:block; width:100%; height:auto; margin-top:6px; }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
-  @media (max-width:900px) { .two { grid-template-columns:1fr; } .legend { margin-left:0; } }
-  .box { border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:0; }
-  .box h3 { font-size:12.5px; margin:0; }
-  .box h3 span { font-weight:400; color:var(--muted); }
+  @media (max-width:900px) { .legend { margin-left:0; } }
 
   /* 形状算式：每个名字后面跟它的 row×column */
   .eq { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:6px; font-size:13px; }
@@ -106,14 +102,15 @@
   svg.hl [data-t] { opacity:.13; }
   svg.hl [data-t].hot { opacity:1; }
   svg.hl .edge.hot { stroke-opacity:1; stroke-width:2.2; }
-  svg.hl .cell.hot { stroke-width:2; }
+  svg.hl .hot .cell { stroke-width:1.6; }
+  svg.hl .self .cell { stroke-width:2.8; }
 </style>
 </head>
 <body>
 <header>
   <h1>Neural Network</h1>
   <div class="hint">从上到下是时间线，一个模型一张图，所有图左边对齐，下一个模型的图只比上一个多出一截。
-    每张图上半是结构图（沿着线乘，在 ⊕ 相加），下半把同一件事写成格子（一个 row 一条算式）。鼠标放到任意一个圆、一条线或一个格子上，和它有关的东西会一起亮。
+    每张图上半是结构图（沿着线乘，在 ⊕ 相加），下半把同一件事写成矩阵乘法。鼠标放到任意一个圆、一条线或一个格子上，和它有关的东西会一起亮。
     拖下面三个数，所有图的形状跟着变。内容在最下面 <code>&lt;script&gt;</code> 的 <code>TODO</code> 数组和几个 <code>draw…</code> 函数里。</div>
 </header>
 
@@ -158,22 +155,6 @@
     <div class="k1" id="k1-ff"></div>
     <div class="eq count" id="cnt-ff"></div>
 
-    <div class="two">
-      <div class="box">
-        <h3 id="unit-title">一个 hidden unit 放大</h3>
-        <svg class="lane" id="svg-unit"></svg>
-        <div class="eq" id="eq-unit"></div>
-        <div class="k1 mono" id="eq-unit2"></div>
-      </div>
-      <div class="box">
-        <h3>如果去掉 ReLU <span>· 两个 linear 层直接叠</span></h3>
-        <svg class="lane" id="svg-col"></svg>
-        <div class="k1" id="col-note"></div>
-        <div class="eq" id="eq-col"></div>
-        <div class="k1">形状和上一条的 A、b 一样，所以去掉 ReLU 之后还是一条 linear model。</div>
-      </div>
-    </div>
-
     <div class="k1" style="margin-top:10px">1986 年那篇 paper 用的是 sigmoid；ReLU 到 2010 年之后才成了默认选择。</div>
   </div></div>
 
@@ -191,7 +172,9 @@ const TODO = [
 ];
 
 /* ---------- 状态和小工具 ---------- */
-const S = { d:3, m:4, k:1, j:1, o:1 };   // j、o = 当前选中的 hidden unit 和 output
+const S = { d:3, m:4, k:1 };
+// 每张模型图各记各的「当前选中哪个圆」，互不影响：j = hidden unit，o = output
+const SEL = { "svg-lin": { o:1 }, "svg-ff": { j:1, o:1 } };
 const NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
 const SUBS = "₀₁₂₃₄₅₆₇₈₉";
@@ -221,7 +204,7 @@ function arrowDefs(svg) {
 }
 
 /* ---------- 模型图的固定横坐标：所有模型共用，所以左边对得齐 ---------- */
-const R = 13, GAP = 36, VBW = 940, CELL = 16;
+const R = 13, GAP = 36, VBW = 940;
 const X_IN = 70, X_Z = 390, X_H = 530, X_OUT = 870, X_SPLIT = 428;
 const JX = R + 9;                       // ⊕ 的圆心在目标圆左边 22
 
@@ -231,7 +214,7 @@ function layer(svg, L) {
   const single = L.ns === 1 || L.nd === 1, labels = [];
   for (let j = 1; j <= L.nd; j++) for (let i = 1; i <= L.ns; i++) {
     const x1 = L.xs + R, y1 = L.ys(i), x2 = L.xd - JX - 6, y2 = L.yd(j);
-    const tag = { "data-t": `${L.st}${i} ${L.dt}${j}`, "data-dst": L.dt + j, "data-single": single ? 1 : 0 };
+    const tag = { "data-t": `${L.st}${i} ${L.dt}${j}`, "data-dst": L.dt + j, "data-single": single ? 1 : 0, "data-l": L.l };
     el(svg, "line", Object.assign({ class: "edge", x1, y1, x2, y2, "data-a": L.sid + i, "data-b": L.did + j }, tag));
     labels.push([Object.assign({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 + 3, class: "elab mono t-par " + L.bg,
                                  "font-size": 9.5, "text-anchor": "middle" }, tag), "×" + L.w + sub(j) + sub(i)]);
@@ -239,50 +222,55 @@ function layer(svg, L) {
   labels.forEach(([at, str]) => el(svg, "text", at, str));
   for (let j = 1; j <= L.nd; j++) {
     const x = L.xd - JX, y = L.yd(j);
-    const g = el(svg, "g", { class: "junc", "data-t": L.dt + j });
+    const g = el(svg, "g", { class: "junc", "data-t": L.dt + j, "data-l": L.l });
     el(g, "line", { x1: x + 6, y1: y, x2: L.xd - R, y2: y });
     el(g, "circle", { cx: x, cy: y, r: 6 });
     txt(g, x, y + 3.5, "+", "mono", 10);
-    txt(svg, x, y - 9, L.b + sub(j), "mono t-par", 8.5).setAttribute("data-t", `${L.dt}${j} bias`);
+    const bt = txt(svg, x, y - 9, L.b + sub(j), "mono t-par", 8.5);
+    bt.setAttribute("data-t", `${L.dt}${j} bias`); bt.setAttribute("data-l", L.l);
   }
 }
 
-/* 同一层写成格子：一个 row 是一条加法算式；column 头上的那个圆，乘进这一 column 的每个格子 */
+/* 同一层写成矩阵乘法：[矩阵] · [input 那一竖] + [截距那一竖] = [output 那一竖]
+   矩阵的第 r 个 row、截距的第 r 个格子、output 的第 r 个圆画在同一个高度 */
 function table(svg, cx, top, T) {
-  const CW = 26, CH = 20, GX = 12, GY = 5, HR = 9;
-  const wA = T.cols * CW + (T.cols - 1) * GX, total = wA + 20 + CW + 18 + 2 * HR;
-  const x0 = cx - total / 2, xb = x0 + wA + 20, xr = xb + CW + 18 + HR;
-  const yR = top + 2 * HR + 16, hA = T.rows * CH + (T.rows - 1) * GY;
-  const cx0 = c => x0 + (c - 1) * (CW + GX), ry = r => yR + (r - 1) * (CH + GY);
-  for (let c = 1; c <= T.cols; c++) {
-    node(svg, cx0(c) + CW / 2, top + HR, T.src + sub(c), T.srcRole, T.ct + c, null, HR);
-    txt(svg, cx0(c) + CW / 2, top + 2 * HR + 11, "×", "mono mu", 10).setAttribute("data-t", T.ct + c);
-  }
+  const CW = 26, CH = 20, HR = 9, G = 26;       // G = 两块之间留给运算符的宽度
+  const wA = T.cols * CW, total = wA + 2 * HR + CW + 2 * HR + 3 * G, cy = top + T.Hb / 2;
+  const xA = cx - total / 2, xX = xA + wA + G, xB = xX + 2 * HR + G, xR = xB + CW + G;
+  const yRow = r => cy - T.rows * CH / 2 + (r - 1) * CH;
+  const br = (xl, xr, n) => el(svg, "path", { class: "brk",
+    d: `M${xl - 1},${cy - n * CH / 2 - 2} h-4 v${n * CH + 4} h4 M${xr + 1},${cy - n * CH / 2 - 2} h4 v${n * CH + 4} h-4` });
+  const op = (x, str) => txt(svg, x, cy + 5, str, "mono mu", 14);
+
   for (let r = 1; r <= T.rows; r++) {
-    const y = ry(r), ym = y + CH / 2 + 3.5, rt = T.rt + r;
-    const sign = (x, str) => txt(svg, x, ym, str, "mono mu", 11).setAttribute("data-t", rt);
+    const y = yRow(r), ym = y + CH / 2 + 3.5, rt = T.rt + r;
     for (let c = 1; c <= T.cols; c++) {
-      const g = el(svg, "g", { "data-t": `${T.ct}${c} ${rt}` });
-      el(g, "rect", { class: "cell", x: cx0(c), y, width: CW, height: CH });
-      txt(g, cx0(c) + CW / 2, ym, T.w + sub(r) + sub(c), "mono", 9);
-      if (c < T.cols) sign(cx0(c) + CW + GX / 2, "+");
+      const g = el(svg, "g", { "data-t": `${T.ct}${c} ${rt}`, "data-l": T.l, "data-row": rt });
+      el(g, "rect", { class: "cell", x: xA + (c - 1) * CW, y, width: CW, height: CH });
+      txt(g, xA + (c - 1) * CW + CW / 2, ym, T.w + sub(r) + sub(c), "mono", 9);
     }
-    sign(x0 + wA + 10, "+");
-    const g = el(svg, "g", { "data-t": `${rt} bias` });
-    el(g, "rect", { class: "cell", x: xb, y, width: CW, height: CH });
-    txt(g, xb + CW / 2, ym, T.b + sub(r), "mono", 9);
-    sign(xb + CW + 9, "=");
-    node(svg, xr, y + CH / 2, T.dst(r), T.dstRole, rt, null, HR);
+    const g = el(svg, "g", { "data-t": `${rt} bias`, "data-l": T.l, "data-row": rt });
+    el(g, "rect", { class: "cell", x: xB, y, width: CW, height: CH });
+    txt(g, xB + CW / 2, ym, T.b + sub(r), "mono", 9);
+    const res = node(svg, xR + HR, y + CH / 2, T.dst(r), T.dstRole, rt, null, HR);
+    res.setAttribute("data-l", T.l); res.setAttribute("data-row", rt);
   }
-  // 方括号框住的才是矩阵（和那个截距向量）
-  const br = (xl, xr2) => el(svg, "path", { class: "brk",
-    d: `M${xl - 1},${yR - 3} h-4 v${hA + 6} h4 M${xr2 + 1},${yR - 3} h4 v${hA + 6} h-4` });
-  br(x0, x0 + wA); br(xb, xb + CW);
-  const yl = yR + hA + 19;
-  const ta = txt(svg, x0 + wA / 2, yl, "", "mono t-par", 11);
-  el(ta, "tspan", { "font-weight": 700 }, T.name + " "); el(ta, "tspan", {}, `${T.rows}×${T.cols}`);
-  const tb = txt(svg, xb + CW / 2, yl, "", "mono t-par", 11);
-  el(tb, "tspan", { "font-weight": 700 }, T.bname + " "); el(tb, "tspan", {}, `${T.rows}×1`);
+  for (let c = 1; c <= T.cols; c++) {
+    const src = node(svg, xX + HR, cy + (c - 1 - (T.cols - 1) / 2) * CH, T.src + sub(c), T.srcRole, T.ct + c, null, HR);
+    src.setAttribute("data-l", T.l); src.setAttribute("data-src", 1);
+  }
+  br(xA, xA + wA, T.rows); br(xX, xX + 2 * HR, T.cols); br(xB, xB + CW, T.rows); br(xR, xR + 2 * HR, T.rows);
+  op(xA + wA + G / 2, "·"); op(xX + 2 * HR + G / 2, "+"); op(xB + CW + G / 2, "=");
+
+  // 每块下面写名字和 row×column；相乘的两块里必须相等的那两个数标黄
+  const yl = top + T.Hb + 18;
+  const label = (x, nm, a, b, role, ma, mb) => { const t = txt(svg, x, yl, "", "mono t-" + role, 10.5);
+    el(t, "tspan", { "font-weight": 700 }, nm + " ");
+    el(t, "tspan", ma ? { class: "match" } : {}, a); el(t, "tspan", {}, "×"); el(t, "tspan", mb ? { class: "match" } : {}, b); };
+  label(xA + wA / 2, T.name, T.rows, T.cols, "par", false, true);
+  label(xX + HR, T.src, T.cols, 1, T.srcRole, true, false);
+  label(xB + CW / 2, T.bname, T.rows, 1, "par");
+  label(xR + HR, T.dstName, T.rows, 1, T.dstRole);
 }
 
 function colTitle(svg, x, name, word, shape, role) {
@@ -300,8 +288,8 @@ function drawLane(svg, kind) {
   const nMax = Math.max(d, nMid, ff ? k : 0);
   const TOP = 66, Hg = nMax * GAP;
   const ny = (n, t) => TOP + Hg / 2 + (t - 1 - (n - 1) / 2) * GAP;   // 第 t 个圆的纵坐标，t 从 1 数
-  const tabTop = TOP + Hg + 26, rowsMax = Math.max(nMid, ff ? k : 0);
-  const H = tabTop + 34 + rowsMax * 25 + 30;
+  const tabTop = TOP + Hg + 30, Hb = nMax * 20;            // Hb = 下半那几块矩阵的高度
+  const H = tabTop + Hb + 34;
   svg.setAttribute("viewBox", `0 0 ${VBW} ${H}`);
 
   el(svg, "rect", { class: "reg", x: 10, y: 6, width: X_SPLIT - 14, height: H - 12, rx: 8 });
@@ -318,9 +306,9 @@ function drawLane(svg, kind) {
 
   // 线、线上的 ×、⊕
   layer(svg, { xs: X_IN, xd: X_Z, ns: d, nd: nMid, ys: i => ny(d, i), yd: j => ny(nMid, j),
-               st: "i", dt: mt, sid: "x", did: "z", w: ff ? "w" : "a", b: "b", bg: "bgs" });
+               st: "i", dt: mt, sid: "x", did: "z", w: ff ? "w" : "a", b: "b", bg: "bgs", l: 1 });
   if (ff) layer(svg, { xs: X_H, xd: X_OUT, ns: m, nd: k, ys: j => ny(m, j), yd: o => ny(k, o),
-               st: "j", dt: "o", sid: "h", did: "y", w: "v", b: "c", bg: "bga" });
+               st: "j", dt: "o", sid: "h", did: "y", w: "v", b: "c", bg: "bga", l: 2 });
 
   // 圆
   colTitle(svg, X_IN, "x", "input", `${d}×1`, "in");
@@ -345,16 +333,16 @@ function drawLane(svg, kind) {
     for (let o = 1; o <= k; o++) node(svg, X_Z, ny(k, o), lab("y", k, o), "out", `o${o}`, "z" + o);
   }
 
-  // 同一层写成格子，画在它对应的那一束线的正下方
+  // 同一层写成矩阵乘法，画在它对应的那一束线的正下方
   const c1 = (X_IN + X_Z) / 2, c2 = (X_H + X_OUT) / 2, yNote = TOP + Hg + 12;
-  const note = "↓ 同一件事写成格子：一个 row 一条算式，从左加到右";
+  const note = "↓ 同一件事写成矩阵乘法";
   txt(svg, c1, yNote, note, "mu", 10);
-  table(svg, c1, tabTop, { rows: nMid, cols: d, w: ff ? "w" : "a", b: "b", name: ff ? "W" : "A", bname: "b",
-        rt: mt, ct: "i", src: "x", srcRole: "in", dst: r => lab(mName, nMid, r), dstRole: ff ? "mid" : "out" });
+  table(svg, c1, tabTop, { l: 1, Hb, rows: nMid, cols: d, w: ff ? "w" : "a", b: "b", name: ff ? "W" : "A", bname: "b",
+        rt: mt, ct: "i", src: "x", srcRole: "in", dst: r => lab(mName, nMid, r), dstName: mName, dstRole: ff ? "mid" : "out" });
   if (ff) {
     txt(svg, c2, yNote, note, "mu", 10);
-    table(svg, c2, tabTop, { rows: k, cols: m, w: "v", b: "c", name: "V", bname: "c",
-          rt: "o", ct: "j", src: "h", srcRole: "mid", dst: r => lab("ŷ", k, r), dstRole: "out" });
+    table(svg, c2, tabTop, { l: 2, Hb, rows: k, cols: m, w: "v", b: "c", name: "V", bname: "c",
+          rt: "o", ct: "j", src: "h", srcRole: "mid", dst: r => lab("ŷ", k, r), dstName: "ŷ", dstRole: "out" });
   }
   applyDefaults(svg);
 }
@@ -363,31 +351,37 @@ function drawLane(svg, kind) {
    否则只写进「当前选中的那个圆」的那一把，鼠标放到别的圆上就换成那个 */
 function applyDefaults(svg) {
   svg.querySelectorAll("[data-dst]").forEach(e => {
-    const dst = e.getAttribute("data-dst"), sel = dst[0] === "j" ? S.j : S.o;
+    const dst = e.getAttribute("data-dst"), sel = SEL[svg.id][dst[0]];
     e.classList.toggle("def", e.getAttribute("data-single") === "1" || +dst.slice(1) === sel);
   });
 }
 
-/* ---------- 鼠标联动：单个圆 → 所有带这个编号的线和格子；一条线或一个格子 → 它自己和两头的圆 ---------- */
+/* ---------- 鼠标联动 ----------
+   上半结构图：单个圆 → 所有带这个编号的线和格子；一条线 → 它自己、它的格子和两头的圆
+   下半矩阵：矩阵格子、截距格子、结果的圆 → 这一个 row 的整条算式；input 那一竖里的圆 → 矩阵的那个 column */
 function wire(svg) {
   svg.addEventListener("mouseover", e => {
     const t = e.target.closest("[data-t]"); if (!t || !svg.contains(t)) return;
-    const q = t.getAttribute("data-t").split(" ").filter(s => s !== "bias");
+    const row = t.getAttribute("data-row"), L = t.getAttribute("data-l");
+    const q = row ? [row] : t.getAttribute("data-t").split(" ").filter(s => s !== "bias");
     svg.classList.add("hl");
+    svg.querySelectorAll(".self").forEach(n => n.classList.remove("self")); t.classList.add("self");
     svg.querySelectorAll("[data-t]").forEach(n => {
       const tags = n.getAttribute("data-t").split(" ");
-      const hot = q.length === 1 ? tags.includes(q[0]) : tags.every(s => q.includes(s));
+      // 下半矩阵里的东西：亮这一层的一整条算式（矩阵的这个 row、整个 input 那一竖、这个截距、这个结果），不带出别的层
+      const hot = row ? n.getAttribute("data-l") === L && (n.hasAttribute("data-src") || tags.includes(row))
+                : q.length === 1 ? tags.includes(q[0]) : tags.every(s => q.includes(s));
       n.classList.toggle("hot", hot);
     });
     // 亮着的线，两头的圆也亮：一个 unit 用到了哪些输入一眼能看到
     svg.querySelectorAll(".edge.hot").forEach(e => ["data-a", "data-b"].forEach(a => {
       const n = svg.querySelector(`[data-id="${e.getAttribute(a)}"]`); if (n) n.classList.add("hot");
     }));
-    const j = q.find(s => s[0] === "j"), o = q.find(s => s[0] === "o");
-    let changed = false;
-    if (j && +j.slice(1) !== S.j) { S.j = +j.slice(1); changed = true; drawUnit(); }
-    if (o && +o.slice(1) !== S.o) { S.o = +o.slice(1); changed = true; }
-    if (changed) { applyDefaults($("svg-lin")); applyDefaults($("svg-ff")); }
+    // 记住这张图里最后指过的 hidden unit / output；只改这一张图，不动别的模型
+    const sel = SEL[svg.id]; let changed = false;
+    q.forEach(tag => { const key = tag[0], n = +tag.slice(1);
+      if (key in sel && sel[key] !== n) { sel[key] = n; changed = true; } });
+    if (changed) applyDefaults(svg);
   });
   svg.addEventListener("mouseleave", () => svg.classList.remove("hl"));
 }
@@ -443,68 +437,6 @@ function drawInput() {
   txt(svg, VBW / 2, H - 8, `n = 有几个 sample，也就是要跑几次 · d = ${d}：一个 sample 有 ${d} 个特征 · k = ${k}：跑一次出来 ${k} 个数`, "mu", 10.5);
 }
 
-/* ---------- 一个 hidden unit 放大：w_j（一个 row）· x（一个 column）= 一个数 ---------- */
-function drawUnit() {
-  const svg = $("svg-unit"); svg.innerHTML = ""; arrowDefs(svg);
-  const { d } = S, j = Math.min(S.j, S.m), C = 28, SP = 30;
-  const band = Math.max(d * SP, 74), cy = 14 + band / 2, yl = 14 + band + 16, H = yl + 12;
-  svg.setAttribute("viewBox", `0 0 560 ${H}`);
-  const label = (x, nm, shape, role) => { const t = txt(svg, x, yl, "", "mono t-" + role, 10.5);
-    el(t, "tspan", { "font-weight": 700 }, nm + " "); el(t, "tspan", {}, shape); };
-  const op = (x, s) => txt(svg, x, cy + 5, s, "mono mu", 15);
-  let x = 16;
-  for (let i = 1; i <= d; i++) {
-    el(svg, "rect", { class: "cell", x: x + (i - 1) * C, y: cy - C / 2, width: C, height: C });
-    txt(svg, x + (i - 1) * C + C / 2, cy + 3.5, "w" + sub(j) + sub(i), "mono", 9.5);
-  }
-  label(x + d * C / 2, "w" + sub(j), `1×${d}`, "par"); x += d * C;
-  op(x + 13, "·"); x += 26;
-  for (let i = 1; i <= d; i++) node(svg, x + R, cy + (i - 1 - (d - 1) / 2) * SP, "x" + sub(i), "in");
-  label(x + R, "x", `${d}×1`, "in"); x += 2 * R;
-  op(x + 14, "+"); x += 28;
-  el(svg, "rect", { class: "cell", x, y: cy - C / 2, width: C, height: C }); txt(svg, x + C / 2, cy + 3.5, "b" + sub(j), "mono", 9.5);
-  label(x + C / 2, "b" + sub(j), "1×1", "par"); x += C;
-  op(x + 14, "="); x += 28;
-  node(svg, x + R, cy, "z" + sub(j), "mid"); label(x + R, "z" + sub(j), "1×1", "mid"); x += 2 * R;
-  el(svg, "line", { class: "relu", x1: x + 4, y1: cy, x2: x + 20, y2: cy, "marker-end": "url(#svg-unit-ah)" }); x += 24;
-  const bw = 76, bh = 56;
-  el(svg, "rect", { x, y: cy - bh / 2, width: bw, height: bh, rx: 6, fill: "none", stroke: "var(--mid)", "stroke-width": 1.2 });
-  el(svg, "line", { class: "axis", x1: x + 6, y1: cy + 14, x2: x + bw - 6, y2: cy + 14 });
-  el(svg, "line", { class: "axis", x1: x + bw / 2, y1: cy - 22, x2: x + bw / 2, y2: cy + 22 });
-  el(svg, "path", { class: "relu", "stroke-width": 2, d: `M${x + 6},${cy + 14} L${x + bw / 2},${cy + 14} L${x + bw - 8},${cy - 16}` });
-  txt(svg, x + bw / 2, cy - bh / 2 - 4, "ReLU", "t-mid", 10);
-  txt(svg, x + bw / 2, yl, "max(z, 0)", "mono t-mid", 10.5); x += bw;
-  el(svg, "line", { class: "relu", x1: x + 4, y1: cy, x2: x + 20, y2: cy, "marker-end": "url(#svg-unit-ah)" }); x += 24;
-  node(svg, x + R, cy, "h" + sub(j), "mid"); label(x + R, "h" + sub(j), "1×1", "mid");
-
-  $("unit-title").innerHTML = `第 ${j} 个 hidden unit 放大 <span>· 鼠标放到上面任意一个 z 或 h 上换一个</span>`;
-  $("eq-unit").innerHTML = chip("w" + sub(j), 1, d, "par", "c") + opS("·") + chip("x", d, 1, "in", "r") + opS("=") +
-    `<span class="chip mid"><b>一个数</b><i>1×1</i></span><span class="why">w${sub(j)} 就是 W 的第 ${j} 个 row</span>`;
-  const terms = []; for (let i = 1; i <= d; i++) terms.push(`w${sub(j)}${sub(i)}·x${sub(i)}`);
-  $("eq-unit2").textContent = `z${sub(j)} = ${terms.join(" + ")} + b${sub(j)}`;
-}
-
-/* ---------- 去掉 ReLU：V·W 塌成一个 k×d 的矩阵 ---------- */
-function drawCollapse() {
-  const svg = $("svg-col"); svg.innerHTML = "";
-  const { d, m, k } = S, rows = Math.max(m, k), top = 18, cy = top + rows * CELL / 2, yl = top + rows * CELL + 18;
-  svg.setAttribute("viewBox", `0 0 560 ${yl + 10}`);
-  const grid = (x, r, c) => { for (let a = 0; a < r; a++) for (let b = 0; b < c; b++)
-    el(svg, "rect", { class: "cell", x: x + b * CELL, y: cy - r * CELL / 2 + a * CELL, width: CELL, height: CELL }); };
-  const label = (x, nm, a, b, ma, mb) => { const t = txt(svg, x, yl, "", "mono t-par", 11);
-    el(t, "tspan", { "font-weight": 700 }, nm + " ");
-    el(t, "tspan", ma ? { class: "match" } : {}, a); el(t, "tspan", {}, "×"); el(t, "tspan", mb ? { class: "match" } : {}, b); };
-  let x = 20;
-  grid(x, k, m); label(x + m * CELL / 2, "V", k, m, false, true); x += m * CELL;
-  txt(svg, x + 16, cy + 5, "·", "mono mu", 15); x += 32;
-  grid(x, m, d); label(x + d * CELL / 2, "W", m, d, true, false); x += d * CELL;
-  txt(svg, x + 18, cy + 5, "=", "mono mu", 15); x += 36;
-  grid(x, k, d); label(x + Math.max(d * CELL, 60) / 2, "V·W", k, d); x += Math.max(d * CELL, 60);
-  $("col-note").textContent = `V 的 column 数和 W 的 row 数都是 ${m}，相等才能乘，乘完这个 ${m} 就不见了。`;
-  $("eq-col").innerHTML = chip("ŷ", k, 1, "out") + opS("=") + chip("V·W", k, d, "par", "c") + opS("·") + chip("x", d, 1, "in", "r") +
-    opS("+") + chip("V·b + c", k, 1, "par");
-}
-
 /* ---------- 形状算式和参数个数（HTML） ---------- */
 // mark = "r" 给 row 数画线，"c" 给 column 数画线：相乘时左边的 column 数要等于右边的 row 数
 function chip(name, r, c, role, mark) {
@@ -541,9 +473,10 @@ function drawTodo() {
 
 /* ---------- 总开关 ---------- */
 function redraw() {
-  S.j = Math.min(S.j, S.m); S.o = Math.min(S.o, S.k);
+  SEL["svg-lin"].o = Math.min(SEL["svg-lin"].o, S.k);
+  SEL["svg-ff"].j = Math.min(SEL["svg-ff"].j, S.m); SEL["svg-ff"].o = Math.min(SEL["svg-ff"].o, S.k);
   $("vd").textContent = "d = " + S.d; $("vm").textContent = "m = " + S.m; $("vk").textContent = "k = " + S.k;
-  drawInput(); drawLane($("svg-lin"), "lin"); drawLane($("svg-ff"), "ff"); drawUnit(); drawCollapse(); drawText();
+  drawInput(); drawLane($("svg-lin"), "lin"); drawLane($("svg-ff"), "ff"); drawText();
 }
 [["sd", "d"], ["sm", "m"], ["sk", "k"]].forEach(([id, key]) =>
   $(id).addEventListener("input", e => { S[key] = +e.target.value; redraw(); }));

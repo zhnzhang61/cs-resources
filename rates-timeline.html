@@ -50,6 +50,9 @@
   .card th, .card td { border:1px solid var(--line); padding:2px 6px; text-align:left; vertical-align:top; }
   .card th { color:var(--muted); font-weight:600; }
   .tag { font-size:11px; color:var(--sofr); font-weight:600; letter-spacing:.5px; }
+  .regime { grid-column:1 / -1; position:relative; margin:18px 0 6px; padding-top:8px; text-align:center;
+            border-top:2px dashed var(--fg); font-size:12.5px; font-weight:600; color:var(--fg); }
+  .regime span { display:inline-block; padding:0 10px; }
   .note { max-width:1200px; margin:0 auto; padding:0 16px 40px; color:var(--muted); font-size:12.5px; }
   code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
 </style>
@@ -58,7 +61,7 @@
 <header>
   <h1>Rates Timeline</h1>
   <div class="hint">中轴 = 时间，从上到下由古至今。<b>左边</b>现实世界：Fed、财政部、监管、危机，用来解释右边为什么长成这样。<b>右边</b>instrument 和 modeling。
-    蓝点 = SOFR 的时间点；绿点 = Fed 的时间点（成立、工具、target 怎么来的）；橙点 = Treasury 的时间点；紫点 = 国会立法；虚线框 = 留给你填的位置。内容在下面 <code>&lt;script&gt;</code> 的 <code>ROWS</code> 数组里，一个 row 一个年份，<code>l</code> 是左边、<code>r</code> 是右边，不写就是空；<code>sofr:true</code> 蓝、<code>fed:true</code> 绿、<code>tsy:true</code> 橙、<code>cong:true</code> 紫；<code>uk:true</code> 加 🇬🇧，国家和「谁干的」是两个维度，叠着用。</div>
+    蓝点 = SOFR 的时间点；绿点 = Fed 的时间点（成立、工具、target 怎么来的）；橙点 = Treasury 的时间点；紫点 = 国会立法；虚线框 = 留给你填的位置。内容在下面 <code>&lt;script&gt;</code> 的 <code>ROWS</code> 数组里，一个 row 一个年份，<code>l</code> 是左边、<code>r</code> 是右边，不写就是空；<code>sofr:true</code> 蓝、<code>fed:true</code> 绿、<code>tsy:true</code> 橙、<code>cong:true</code> 紫；<code>uk:true</code> 加 🇬🇧，国家和「谁干的」是两个维度，叠着用；<code>regime:"一行字"</code> 画一条横穿全页的虚线，标 regime 的分界点。</div>
 </header>
 
 <div class="cols" id="tl">
@@ -104,6 +107,10 @@ const ROWS = [
   { y:"2008-10", fed:true, l:{t:"IORB：开始给准备金付息", p:""} },
   { y:"2008-12-16", fed:true, l:{t:"第一次用 target range（0–0.25%）", p:""} },
   { y:"2013-09", fed:true, l:{t:"ON RRP 开始测试", p:""} },
+  { y:"1545", regime:"1545 年宗教退出" },
+  { y:"1694", regime:"1694–1750 年债从国王信用变成议会信用，并有了二级市场" },
+  { y:"1870", regime:"1870 年前后债第一次大规模进生产性投资" },
+  { y:"1913", regime:"1913–1951 年美国把印钞权交给 Fed，并给财政部上了锁" },
   { y:"1930s", todo:true, l:{t:"", p:""} },
   { y:"1970s–80s", todo:true, l:{t:"", p:""}, r:{t:"", p:""} },
   { y:"1986", todo:true, r:{t:"", p:""} },
@@ -127,10 +134,11 @@ const ROWS = [
 ];
 
 (function(){
-  ROWS.sort((a,b)=>key(a.y)-key(b.y));
+  ROWS.sort((a,b)=>(key(a.y)-(a.regime?0.001:0))-(key(b.y)-(b.regime?0.001:0)));
   function key(y){ const m=String(y).match(/\d{4}/); return m?parseInt(m[0])+(String(y).match(/-(\d\d)/)?parseInt(String(y).match(/-(\d\d)/)[1])/13:0):9999; }
   const tl=document.getElementById("tl");
   for(const r of ROWS){
+    if(r.regime){ const d=document.createElement("div"); d.className="regime"; d.innerHTML="<span>"+r.regime+"</span>"; tl.appendChild(d); continue; }
     const cls = r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":(r.todo?"todo":""))));
     const l=document.createElement("div"); l.className="cell l";
     const y=document.createElement("div"); y.className="year axis "+(r.sofr?"sofr":(r.fed?"fed":(r.tsy?"tsy":(r.cong?"cong":"")))); y.innerHTML="<span>"+(r.uk?"🇬🇧 ":"")+r.y+"</span>";

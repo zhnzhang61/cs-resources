@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 545" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="680" height="545" fill="#fff"/>
+<text x="340" y="20" font-size="13.5" font-weight="bold" fill="#222" text-anchor="middle">First Bank 开张前后的四张资产负债表（单位：万美元，简化）</text>
+<text x="30" y="50" font-size="13" font-weight="bold" fill="#222">一、私人入股（1791 年 7 月起，分四期）</text>
+<text x="30" y="65" font-size="10.5" fill="#666">四分之一银币，四分之三 6% 国债；这里按交齐画</text>
+<text x="85" y="262" font-size="11" fill="#444" text-anchor="middle">资产 800</text>
+<text x="225" y="262" font-size="11" fill="#444" text-anchor="middle">负债 0 + 权益 800</text>
+<rect x="30" y="112.0" width="110" height="102.0" fill="#E6F1FB" stroke="#0C447C" stroke-width="1"/>
+<text x="85" y="167.0" font-size="11" fill="#0C447C" text-anchor="middle">国债 600</text>
+<rect x="30" y="214.0" width="110" height="34.0" fill="#E1F5EE" stroke="#085041" stroke-width="1"/>
+<text x="85" y="235.0" font-size="11" fill="#085041" text-anchor="middle">银币 200</text>
+<rect x="170" y="112.0" width="110" height="136.0" fill="#FBEAF0" stroke="#72243E" stroke-width="1"/>
+<text x="225" y="184.0" font-size="11" fill="#72243E" text-anchor="middle">私人股本 800</text>
+<text x="370" y="50" font-size="13" font-weight="bold" fill="#222">二、银行借给政府 200 万（合同 1792 年 6 月）</text>
+<text x="370" y="65" font-size="10.5" fill="#666">倒签到 1791 年 12 月；资产多一笔应收，负债多一笔政府存款</text>
+<text x="425" y="262" font-size="11" fill="#444" text-anchor="middle">资产 1000</text>
+<text x="565" y="262" font-size="11" fill="#444" text-anchor="middle">负债 200 + 权益 800</text>
+<rect x="370" y="78.0" width="110" height="34.0" fill="#FAECE7" stroke="#712B13" stroke-width="1"/>
+<text x="425" y="99.0" font-size="11" fill="#712B13" text-anchor="middle">政府贷款 200</text>
+<rect x="370" y="112.0" width="110" height="102.0" fill="#E6F1FB" stroke="#0C447C" stroke-width="1"/>
+<text x="425" y="167.0" font-size="11" fill="#0C447C" text-anchor="middle">国债 600</text>
+<rect x="370" y="214.0" width="110" height="34.0" fill="#E1F5EE" stroke="#085041" stroke-width="1"/>
+<text x="425" y="235.0" font-size="11" fill="#085041" text-anchor="middle">银币 200</text>
+<rect x="510" y="78.0" width="110" height="34.0" fill="#FAECE7" stroke="#712B13" stroke-width="1"/>
+<text x="565" y="99.0" font-size="11" fill="#712B13" text-anchor="middle">政府存款 200</text>
+<rect x="510" y="112.0" width="110" height="136.0" fill="#FBEAF0" stroke="#72243E" stroke-width="1"/>
+<text x="565" y="184.0" font-size="11" fill="#72243E" text-anchor="middle">私人股本 800</text>
+<text x="30" y="290" font-size="13" font-weight="bold" fill="#222">三、政府用这笔存款交股款（同一天）</text>
+<text x="30" y="305" font-size="10.5" fill="#666">存款消掉，变成政府的两成股本；一块银子没动</text>
+<text x="85" y="502" font-size="11" fill="#444" text-anchor="middle">资产 1000</text>
+<text x="225" y="502" font-size="11" fill="#444" text-anchor="middle">负债 0 + 权益 1000</text>
+<rect x="30" y="318.0" width="110" height="34.0" fill="#FAECE7" stroke="#712B13" stroke-width="1"/>
+<text x="85" y="339.0" font-size="11" fill="#712B13" text-anchor="middle">政府贷款 200</text>
+<rect x="30" y="352.0" width="110" height="102.0" fill="#E6F1FB" stroke="#0C447C" stroke-width="1"/>
+<text x="85" y="407.0" font-size="11" fill="#0C447C" text-anchor="middle">国债 600</text>
+<rect x="30" y="454.0" width="110" height="34.0" fill="#E1F5EE" stroke="#085041" stroke-width="1"/>
+<text x="85" y="475.0" font-size="11" fill="#085041" text-anchor="middle">银币 200</text>
+<rect x="170" y="318.0" width="110" height="34.0" fill="#EFEFEF" stroke="#3a3a3a" stroke-width="1"/>
+<text x="225" y="339.0" font-size="11" fill="#3a3a3a" text-anchor="middle">政府股本 200</text>
+<rect x="170" y="352.0" width="110" height="136.0" fill="#FBEAF0" stroke="#72243E" stroke-width="1"/>
+<text x="225" y="424.0" font-size="11" fill="#72243E" text-anchor="middle">私人股本 800</text>
+<text x="370" y="290" font-size="13" font-weight="bold" fill="#222">四、政府每年还一期 20 万（1793 年起，十年）</text>
+<text x="370" y="305" font-size="10.5" fill="#666">真钱进来，应收变银币；Hamilton 说的"最终变成实投的银子"</text>
+<text x="425" y="502" font-size="11" fill="#444" text-anchor="middle">资产 1000</text>
+<text x="565" y="502" font-size="11" fill="#444" text-anchor="middle">负债 0 + 权益 1000</text>
+<rect x="370" y="318.0" width="110" height="30.6" fill="#FAECE7" stroke="#712B13" stroke-width="1"/>
+<text x="425" y="337.3" font-size="11" fill="#712B13" text-anchor="middle">政府贷款 180</text>
+<rect x="370" y="348.6" width="110" height="102.0" fill="#E6F1FB" stroke="#0C447C" stroke-width="1"/>
+<text x="425" y="403.6" font-size="11" fill="#0C447C" text-anchor="middle">国债 600</text>
+<rect x="370" y="450.6" width="110" height="37.4" fill="#E1F5EE" stroke="#085041" stroke-width="1"/>
+<text x="425" y="473.3" font-size="11" fill="#085041" text-anchor="middle">银币 220</text>
+<rect x="510" y="318.0" width="110" height="34.0" fill="#EFEFEF" stroke="#3a3a3a" stroke-width="1"/>
+<text x="565" y="339.0" font-size="11" fill="#3a3a3a" text-anchor="middle">政府股本 200</text>
+<rect x="510" y="352.0" width="110" height="136.0" fill="#FBEAF0" stroke="#72243E" stroke-width="1"/>
+<text x="565" y="424.0" font-size="11" fill="#72243E" text-anchor="middle">私人股本 800</text>
+<text x="340" y="533" font-size="10" fill="#777" text-anchor="middle">没画开业后的商人贷款和发出去的钞票。实际办法是两张向阿姆斯特丹提款的汇票转一圈后作废（Hamilton 1793 年 2 月给国会的说明）。</text>
+</svg>

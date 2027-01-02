@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12">
+<rect x="40" y="44" width="14" height="14" rx="3" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.6"/><text x="60" y="51" fill="#444" dominant-baseline="central">借据</text>
+<rect x="110" y="44" width="14" height="14" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.6"/><text x="130" y="51" fill="#444" dominant-baseline="central">银子</text>
+<rect x="180" y="44" width="14" height="14" rx="3" fill="#FAECE7" stroke="#993C1D" stroke-width="0.6"/><text x="200" y="51" fill="#444" dominant-baseline="central">钞票（负债）</text>
+<rect x="300" y="44" width="14" height="14" rx="3" fill="#FBEAF0" stroke="#993556" stroke-width="0.6"/><text x="320" y="51" fill="#444" dominant-baseline="central">权益</text>
+<rect x="370" y="44" width="14" height="14" rx="3" fill="none" stroke="#E24B4A" stroke-width="1" stroke-dasharray="3 2"/><text x="390" y="51" fill="#444" dominant-baseline="central">缺口，持钞人亏的</text>
+<g text-anchor="middle" dominant-baseline="central">
+<rect x="60" y="100" width="40" height="150" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.6"/><text x="80" y="175" fill="#085041">300</text>
+<rect x="60" y="250" width="40" height="50" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.6"/><text x="80" y="275" fill="#0C447C">100</text>
+<rect x="110" y="100" width="40" height="50" fill="#FBEAF0" stroke="#993556" stroke-width="0.6"/><text x="130" y="125" fill="#72243E">100</text>
+<rect x="110" y="150" width="40" height="150" fill="#FAECE7" stroke="#993C1D" stroke-width="0.6"/><text x="130" y="225" fill="#712B13">300</text>
+<rect x="210" y="150" width="40" height="150" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.6"/><text x="230" y="225" fill="#085041">300</text>
+<rect x="260" y="150" width="40" height="50" fill="#FBEAF0" stroke="#993556" stroke-width="0.6"/><text x="280" y="175" fill="#72243E">100</text>
+<rect x="260" y="200" width="40" height="100" fill="#FAECE7" stroke="#993C1D" stroke-width="0.6"/><text x="280" y="250" fill="#712B13">200</text>
+<rect x="360" y="200" width="40" height="100" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.6"/><text x="380" y="250" fill="#085041">200</text>
+<rect x="410" y="200" width="40" height="100" fill="#FAECE7" stroke="#993C1D" stroke-width="0.6"/><text x="430" y="250" fill="#712B13">200</text>
+<rect x="510" y="225" width="40" height="75" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.6"/><text x="530" y="262" fill="#085041">150</text>
+<rect x="510" y="200" width="40" height="25" fill="none" stroke="#E24B4A" stroke-width="1" stroke-dasharray="3 2"/><text x="530" y="212" fill="#A32D2D">50</text>
+<rect x="560" y="200" width="40" height="100" fill="#FAECE7" stroke="#993C1D" stroke-width="0.6"/><text x="580" y="250" fill="#712B13">200</text>
+<line x1="40" y1="300" x2="640" y2="300" stroke="#888" stroke-width="0.6"/>
+<g fill="#333" font-size="14" font-weight="500">
+<text x="105" y="322">起点</text><text x="255" y="322">兑走 100 银子</text><text x="405" y="322">一：违约 100</text><text x="555" y="322">二：违约 150</text>
+</g>
+<g fill="#555">
+<text x="105" y="356">权益 100</text>
+<text x="255" y="340">（银子 −100）</text><text x="255" y="356">权益 100，只缺银子</text>
+<text x="405" y="340">（借据 −100）</text><text x="405" y="356">权益 0，钞票仍足值</text>
+<text x="555" y="340">（借据 −150）</text><text x="555" y="356">权益 −50，钞票值 0.75</text>
+</g>
+</g>
+</svg>
